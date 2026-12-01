@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NBA Teams</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+        }
+
+        header {
+            background-color: #17408b;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        form {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        input, select {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            background-color: #17408b;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        .excluir {
+            background-color: #c9082a;
+        }
+
+        .editar {
+            background-color: #e69500;
+        }
+
+        .time {
+            background-color: white;
+            border-left: 5px solid #17408b;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+        }
+
+        #mensagem {
+            font-weight: bold;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>NBA Teams</h1>
+        <p>Gerenciamento de times da NBA</p>
+    </header>
+
+    <main>
+        <h2 id="titulo-formulario">Cadastrar time</h2>
+
+        <form id="form-time">
+
+            <label for="nome">Nome do time</label>
+            <input type="text" id="nome">
+
+            <label for="sigla">Sigla</label>
+            <input type="text" id="sigla" maxlength="3">
+
+            <label for="cidade">Cidade</label>
+            <input type="text" id="cidade">
+
+            <label for="conferencia">Conferência</label>
+            <select id="conferencia">
+                <option value="">Selecione</option>
+                <option value="Leste">Leste</option>
+                <option value="Oeste">Oeste</option>
+            </select>
+
+            <label for="titulos">Quantidade de títulos</label>
+            <input type="number" id="titulos" min="0">
+
+            <label for="ano_fundacao">Ano de fundação</label>
+            <input type="number" id="ano_fundacao">
+
+            <label for="arena">Arena</label>
+            <input type="text" id="arena">
+
+            <button type="submit" id="botao-salvar">
+                Cadastrar
+            </button>
+
+            <button type="button" id="botao-cancelar"
+                    onclick="limparFormulario()" hidden>
+                Cancelar
+            </button>
+
+        </form>
+
+        <p id="mensagem"></p>
+
+        <h2>Times cadastrados</h2>
+
+        <div id="lista-times"></div>
+    </main>
+
+    <script>
+        const formulario = document.getElementById("form-time");
+        const lista = document.getElementById("lista-times");
+        const mensagem = document.getElementById("mensagem");
+
+        let timeEditando = null;
+
+        // GET - Listar todos os times
+        async function carregarTimes() {
+            const resposta = await fetch("/api/times/");
+            const dados = await resposta.json();
+
+            lista.innerHTML = "";
+
+            for (const time of dados.times) {
+                const div = document.createElement("div");
+                div.className = "time";
+
+                const titulo = document.createElement("h3");
+                titulo.textContent = `${time.nome} (${time.sigla})`;
+
+                const informacoes = document.createElement("p");
+                informacoes.textContent =
+                    `Cidade: ${time.cidade} | ` +
+                    `Conferência: ${time.conferencia} | ` +
+                    `Títulos: ${time.titulos} | ` +
+                    `Fundação: ${time.ano_fundacao} | ` +
+                    `Arena: ${time.arena}`;
+
+                const botaoEditar = document.createElement("button");
+                botaoEditar.textContent = "Editar";
+                botaoEditar.className = "editar";
+                botaoEditar.onclick = () => editarTime(time.id);
+
+                const botaoExcluir = document.createElement("button");
+                botaoExcluir.textContent = "Excluir";
+                botaoExcluir.className = "excluir";
+                botaoExcluir.onclick = () => excluirTime(time.id);
+
+                div.appendChild(titulo);
+                div.appendChild(informacoes);
+                div.appendChild(botaoEditar);
+                div.appendChild(botaoExcluir);
+
+                lista.appendChild(div);
+            }
+        }
+
+        // POST e PUT - Cadastrar ou atualizar um time
+        formulario.addEventListener("submit", async function(evento) {
+            evento.preventDefault();
+
+            const titulos = document.getElementById("titulos").value;
+            const ano = document.getElementById("ano_fundacao").value;
+
+            const dados = {
+                nome: document.getElementById("nome").value.trim(),
+                sigla: document.getElementById("sigla").value.trim(),
+                cidade: document.getElementById("cidade").value.trim(),
+                conferencia: document.getElementById("conferencia").value,
+                titulos: titulos === "" ? "" : Number(titulos),
+                ano_fundacao: ano === "" ? "" : Number(ano),
+                arena: document.getElementById("arena").value.trim()
+            };
+
+            let url = "/api/times/";
+            let metodo = "POST";
+
+            if (timeEditando !== null) {
+                url = `/api/times/${timeEditando}/`;
+                metodo = "PUT";
+            }
+
+            const resposta = await fetch(url, {
+                method: metodo,
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(dados)
+            });
+
+            const resultado = await resposta.json();
+
+            if (resposta.ok) {
+                mensagem.style.color = "green";
+
+                if (metodo === "POST") {
+                    mensagem.textContent = "Time cadastrado com sucesso!";
+                } else {
+                    mensagem.textContent = "Time atualizado com sucesso!";
+                }
+
+                limparFormulario();
+                carregarTimes();
+
+            } else {
+                mensagem.style.color = "red";
+                mensagem.textContent = resultado.erro;
+            }
+        });
+
+        // GET - Buscar um time pelo ID
+        async function editarTime(id) {
+            const resposta = await fetch(`/api/times/${id}/`);
+            const time = await resposta.json();
+
+            if (!resposta.ok) {
+                mensagem.style.color = "red";
+                mensagem.textContent = time.erro;
+                return;
+            }
+
+            timeEditando = id;
+
+            document.getElementById("nome").value = time.nome;
+            document.getElementById("sigla").value = time.sigla;
+            document.getElementById("cidade").value = time.cidade;
+            document.getElementById("conferencia").value = time.conferencia;
+            document.getElementById("titulos").value = time.titulos;
+            document.getElementById("ano_fundacao").value = time.ano_fundacao;
+            document.getElementById("arena").value = time.arena;
+
+            document.getElementById("titulo-formulario").textContent =
+                "Editar time";
+
+            document.getElementById("botao-salvar").textContent =
+                "Salvar alterações";
+
+            document.getElementById("botao-cancelar").hidden = false;
+
+            formulario.scrollIntoView({ behavior: "smooth" });
+        }
+
+        // DELETE - Excluir um time
+        async function excluirTime(id) {
+            if (!confirm("Deseja realmente excluir este time?")) {
+                return;
+            }
+
+            const resposta = await fetch(`/api/times/${id}/`, {
+                method: "DELETE"
+            });
+
+            if (resposta.status === 204) {
+                mensagem.style.color = "green";
+                mensagem.textContent = "Time excluído com sucesso!";
+
+                if (timeEditando === id) {
+                    limparFormulario();
+                }
+
+                carregarTimes();
+
+            } else {
+                const resultado = await resposta.json();
+
+                mensagem.style.color = "red";
+                mensagem.textContent = resultado.erro;
+            }
+        }
+
+        // Limpar o formulário
+        function limparFormulario() {
+            formulario.reset();
+            timeEditando = null;
+
+            document.getElementById("titulo-formulario").textContent =
+                "Cadastrar time";
+
+            document.getElementById("botao-salvar").textContent =
+                "Cadastrar";
+
+            document.getElementById("botao-cancelar").hidden = true;
+        }
+
+        // Carregar os times ao abrir a página
+        carregarTimes();
+    </script>
+
+</body>
+</html>

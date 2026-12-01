@@ -18,58 +18,15 @@ A aplicação também possui uma página web que consome a API utilizando JavaSc
 - JavaScript
 - Requests
 
-## Como rodar o projeto
+## Como rodar
 
-### Pré-requisitos
+Com o repositório clonado, abra o terminal na pasta do projeto e execute:
 
-- Python 3.12.3 (versão utilizada no desenvolvimento)
-- Git
-
-### 1. Clonar o repositório
-
-```bash
-git clone https://github.com/NicolasCorimbaba/nba_teams.git
-cd nba_teams
-```
-
-### 2. Criar o ambiente virtual
-
-```bash
-python -m venv venv
-```
-
-### 3. Ativar o ambiente virtual
-
-Windows:
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-### 4. Instalar as dependências
-
-```bash
-python -m pip install -r requirements.txt
-```
-
-### 5. Executar as migrações
-
-```bash
-python manage.py migrate
-```
-
-O banco de dados `db.sqlite3` já está incluído no
-repositório e contém os registros de teste e o usuário
-administrador. Portanto, não é necessário criar um
-novo superusuário ou cadastrar os times novamente.
-
-### 6. Iniciar o servidor
-
-```bash
-python manage.py runserver
-```
-
-### 7. Acessar a aplicação
+1. `python -m venv venv`
+2. `venv\Scripts\activate`
+3. `pip install -r requirements.txt`
+4. `python manage.py migrate`
+5. `python manage.py runserver`
 
 ## Endereços
 
@@ -96,9 +53,9 @@ python manage.py runserver
 
 O projeto utiliza o banco de dados SQLite.
 
-A opção escolhida para a entrega dos registros de teste foi o envio do arquivo `db.sqlite3`.
+A opção escolhida para a entrega dos registros de teste foi o envio do arquivo `db.sqlite3`, incluído neste repositório.
 
-O banco contém os times cadastrados para teste e o usuário administrador de teste.
+O banco contém os times cadastrados para teste e o usuário administrador de teste. Portanto, não é necessário cadastrar os times novamente ou criar um novo superusuário.
 
 ## Consumindo a API com Python
 

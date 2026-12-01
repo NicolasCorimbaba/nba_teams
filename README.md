@@ -71,10 +71,6 @@ python manage.py runserver
 
 ### 7. Acessar a aplicação
 
-- Página principal: http://127.0.0.1:8000/
-- Painel administrativo: http://127.0.0.1:8000/admin/
-- API de times: http://127.0.0.1:8000/api/times/
-
 ## Endereços
 
 - Página principal: http://127.0.0.1:8000/

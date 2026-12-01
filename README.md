@@ -40,7 +40,7 @@ python -m venv venv
 
 ### 3. Ativar o ambiente virtual
 
-Windows (PowerShell):
+Windows:
 
 ```powershell
 .\venv\Scripts\Activate.ps1

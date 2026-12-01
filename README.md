@@ -18,13 +18,68 @@ A aplicação também possui uma página web que consome a API utilizando JavaSc
 - JavaScript
 - Requests
 
-## Como rodar
+## Como rodar o projeto
 
-1. `python -m venv venv`
-2. `venv\Scripts\activate`
-3. `python -m pip install -r requirements.txt`
-4. `python manage.py migrate`
-5. `python manage.py runserver`
+### Pré-requisitos
+
+- Python 3.12.3 (versão utilizada no desenvolvimento)
+- Git
+
+### 1. Clonar o repositório
+
+```bash
+git clone https://github.com/NicolasCorimbaba/nba_teams.git
+cd nba_teams
+```
+
+### 2. Criar o ambiente virtual
+
+```bash
+python -m venv venv
+```
+
+### 3. Ativar o ambiente virtual
+
+Windows (PowerShell):
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+Linux ou macOS:
+
+```bash
+source venv/bin/activate
+```
+
+### 4. Instalar as dependências
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 5. Executar as migrações
+
+```bash
+python manage.py migrate
+```
+
+O banco de dados `db.sqlite3` já está incluído no
+repositório e contém os registros de teste e o usuário
+administrador. Portanto, não é necessário criar um
+novo superusuário ou cadastrar os times novamente.
+
+### 6. Iniciar o servidor
+
+```bash
+python manage.py runserver
+```
+
+### 7. Acessar a aplicação
+
+- Página principal: http://127.0.0.1:8000/
+- Painel administrativo: http://127.0.0.1:8000/admin/
+- API de times: http://127.0.0.1:8000/api/times/
 
 ## Endereços
 

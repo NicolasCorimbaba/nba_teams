@@ -46,12 +46,6 @@ Windows (PowerShell):
 .\venv\Scripts\Activate.ps1
 ```
 
-Linux ou macOS:
-
-```bash
-source venv/bin/activate
-```
-
 ### 4. Instalar as dependências
 
 ```bash
